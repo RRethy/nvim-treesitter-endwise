@@ -1,8 +1,8 @@
-((if_statement condition: (_) @cursor) @endable @indent (#endwise! "endif"))
-((for_loop iter: (_) @cursor) @indent (#endwise! "endfor"))
-((while_loop condition: (_) @cursor) @indent (#endwise! "endwhile"))
-((function_definition "function" @indent (function_declaration parameters: (_) @cursor) . ["abort" "closure" "dict" "range"]* @cursor) @endable (#endwise! "end" @indent "endfunction"))
-((try_statement "try" @cursor) @endable @indent (#endwise! "endtry"))
+((if_statement condition: (_) @cursor) @endable @indent (#endwise! "endif") (#set! endwise_end_optional true))
+((for_loop "in" . (_) @cursor) @endable @indent (#endwise! "endfor") (#set! endwise_end_optional true))
+((while_loop condition: (_) @cursor) @endable @indent (#endwise! "endwhile") (#set! endwise_end_optional true))
+((function_definition "function" @indent (function_declaration parameters: (_) @cursor) . ["abort" "closure" "dict" "range"]* @cursor) @endable (#endwise! "end" @indent "endfunction") (#set! endwise_end_optional true))
+((try_statement "try" @cursor) @endable @indent (#endwise! "endtry") (#set! endwise_end_optional true))
 
 ((ERROR ("if" @indent . (_) @cursor)) (#endwise! "endif"))
 ((ERROR ("for" @indent . (_) . "in" . (_) @cursor)) (#endwise! "endfor"))

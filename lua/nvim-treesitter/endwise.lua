@@ -37,13 +37,13 @@ local function strip_leading_whitespace(line)
     end
 end
 
-local function lacks_end(node, end_text)
+local function lacks_end(node, end_text, end_optional)
     local end_node = node:child(node:child_count() - 1)
     if end_node == nil then
         return true
     end
     if end_node:type() ~= end_text then
-        return false
+        return end_optional
     end
     if end_node:missing() then
         return true
@@ -60,7 +60,9 @@ local function lacks_end(node, end_text)
 
     local parent = node:parent()
     while parent ~= nil do
-        if parent:has_error() then
+        -- A block without an end takes its parent's, leaving the parent without one
+        if parent:has_error()
+            or (end_optional and parent:type() == node:type() and parent:child(parent:child_count() - 1):type() ~= end_text) then
             return true
         end
         parent = parent:parent()
@@ -163,7 +165,7 @@ local function endwise(bufnr)
         local cursor_node_range = { cursor_node:range() }
         if point_in_range(row, col, cursor_node_range) then
             local end_node_type = metadata.endwise_end_node_type or metadata.endwise_end_text
-            if not endable_node or lacks_end(endable_node, end_node_type) then
+            if not endable_node or lacks_end(endable_node, end_node_type, metadata.endwise_end_optional) then
                 local end_text = metadata.endwise_end_text
                 if metadata.endwise_end_suffix then
                     local suffix = text_for_range({ metadata.endwise_end_suffix:range() })
@@ -195,6 +197,9 @@ end
 --  defaults to 1
 -- @param endwise_end_suffix_pattern string regex pattern to apply onto
 --  endwise_end_suffix, defaults to matching the whole string
+--
+-- Also `(#set! endwise_end_optional true)` if the parser accepts a missing end,
+--  i.e. doesn't produce an ERROR or MISSING node for it.
 vim.treesitter.query.add_directive('endwise!', function(match, _, _, predicate, metadata)
     metadata.endwise_end_text = predicate[2]
 

@@ -173,3 +173,19 @@ test "vim, global function has dynamic end text", <<~END
 +  
 +endfun
 END
+
+test "vim, for loop with existing end", <<~END
+-for foo in bar█
+-endfor
++for foo in bar
++  
++endfor
+END
+
+test "vim, while loop with existing end", <<~END
+-while foo█
+-endwhile
++while foo
++  
++endwhile
+END
